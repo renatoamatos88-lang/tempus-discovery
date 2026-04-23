@@ -70,7 +70,11 @@ textarea::placeholder,input::placeholder{color:var(--text3)}
 .footer-actions{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:14px 24px;display:flex;justify-content:center;gap:12px;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.3)}
 .btn{border:none;border-radius:8px;padding:12px 28px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s ease;display:inline-flex;align-items:center;gap:8px}
 .btn-primary{background:var(--primary);color:var(--bg)}.btn-primary:hover{background:#D4B35A}
-.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--text3)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.copy-wrap{position:relative;display:inline-flex}
+.copy-wrap .tooltip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:500;padding:6px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s ease}
+.copy-wrap .tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--border)}
+.copy-wrap.locked:hover .tooltip{opacity:1}
 
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--success);color:#FFF;padding:14px 24px;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;box-shadow:0 8px 24px rgba(63,185,80,.3);z-index:200;animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards}
 @keyframes toastIn{from{transform:translateX(-50%) translateY(-20px);opacity:0}}
@@ -118,8 +122,10 @@ textarea::placeholder,input::placeholder{color:var(--text3)}
 <div class="main" id="mainContent"></div>
 
 <div class="footer-actions">
-  <button class="btn btn-secondary" onclick="exportText()">📋 Copiar Respostas</button>
-  <button class="btn btn-primary" onclick="showSummary()">✓ Revisar e Enviar</button>
+  <div class="copy-wrap locked" id="copyWrap">
+    <button class="btn btn-primary" id="copyBtn" onclick="exportText()" disabled>📋 Copiar Respostas</button>
+    <span class="tooltip">Preencha todas as perguntas primeiro</span>
+  </div>
 </div>
 <div id="toastContainer"></div>
 <div id="summaryContainer"></div>
@@ -172,7 +178,7 @@ function toggleSection(s){state.openSections[s]=!state.openSections[s];render()}
 function gp(sec){const a=sec.questions.filter(q=>{const v=state.answers[q.id];if(Array.isArray(v))return v.length>0;return v!==undefined&&v!==""}).length;return{answered:a,total:sec.questions.length,complete:a===sec.questions.length}}
 function op(){const t=S.reduce((s,sec)=>s+sec.questions.length,0),a=S.reduce((s,sec)=>s+gp(sec).answered,0);return{answered:a,total:t,cs:S.filter(s=>gp(s).complete).length}}
 
-function render(){const main=document.getElementById("mainContent"),o=op(),pct=Math.round((o.answered/o.total)*100);document.getElementById("progressFill").style.width=pct+"%";document.getElementById("progressText").textContent=o.cs+" de "+S.length+" seções";document.getElementById("progressPct").textContent=pct+"%";let html="";
+function render(){const main=document.getElementById("mainContent"),o=op(),pct=Math.round((o.answered/o.total)*100);document.getElementById("progressFill").style.width=pct+"%";document.getElementById("progressText").textContent=o.cs+" de "+S.length+" seções";document.getElementById("progressPct").textContent=pct+"%";const allDone=o.answered===o.total;const cb=document.getElementById('copyBtn'),cw=document.getElementById('copyWrap');if(cb)cb.disabled=!allDone;if(cw)cw.classList.toggle('locked',!allDone);let html="";
 S.forEach(sec=>{const p=gp(sec),isO=state.openSections[sec.id];
 const statusHtml=p.complete?'<span class="section-status" style="background:var(--success-dim);color:var(--success)">✓</span>':p.answered>0?'<span class="section-status" style="background:var(--warning-dim);color:var(--warning)">'+p.answered+'/'+p.total+'</span>':'<span class="section-status" style="background:var(--surface2);color:var(--text3)">'+p.total+'</span>';
 html+='<div class="section '+(p.complete?'completed':'')+'"><div class="section-header" onclick="toggleSection(\''+sec.id+'\')"><div class="section-icon" style="background:'+sec.iconBg+'">'+sec.icon+'</div><div class="section-info"><div class="section-title">'+sec.title+'</div><div class="section-subtitle">'+sec.subtitle+'</div></div>'+statusHtml+'<span class="section-chevron '+(isO?'open':'')+'">▼</span></div>';

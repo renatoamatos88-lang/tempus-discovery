@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VB Services — Estratégia e Produto Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Anybody:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0A0A12;--surface:#12121E;--surface-2:#1A1A2C;--surface-3:#0E0E1A;
+  --border:#2E2E48;--border-glow:#3D2D6B;
+  --text-1:#F0ECF8;--text-2:#9B95A8;--text-3:#5E5870;
+  --neon-pink:#FF2D78;--neon-pink-dim:rgba(255,45,120,0.12);
+  --neon-green:#39FF14;--neon-green-dim:rgba(57,255,20,0.10);
+  --neon-purple:#B24BF3;--neon-purple-dim:rgba(178,75,243,0.12);
+  --neon-orange:#FF6B1A;--neon-orange-dim:rgba(255,107,26,0.10);
+  --neon-cyan:#00F0FF;--neon-yellow:#F0FF00;
+  --display:'Anybody',Impact,sans-serif;
+  --body:'Chakra Petch',system-ui,sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--text-1);font-family:var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(255,45,120,0.35);color:#fff}
+
+/* OVERLAYS */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9997;opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ═══ NAV ═══ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(20px) saturate(1.4);background:rgba(10,10,18,0.8);border-bottom:1px solid transparent;transition:all 0.4s}
+.nav.scrolled{border-color:var(--border);box-shadow:0 0 40px rgba(178,75,243,0.06)}
+.nav-logo{font-family:var(--display);font-size:2rem;font-weight:900;letter-spacing:-0.04em;text-transform:uppercase}
+.nav-logo span{color:var(--neon-pink);text-shadow:0 0 20px rgba(255,45,120,0.6);animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{text-shadow:0 0 20px rgba(255,45,120,0.6)}50%{text-shadow:0 0 30px rgba(255,45,120,0.9),0 0 60px rgba(255,45,120,0.3)}}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{font-size:0.8125rem;color:var(--text-2);transition:all 0.3s;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;position:relative}
+.nav-links a:not(.nav-cta)::after{content:'';position:absolute;bottom:-4px;left:50%;width:0;height:2px;background:var(--neon-cyan);transition:all 0.3s var(--ease);box-shadow:0 0 6px var(--neon-cyan);transform:translateX(-50%)}
+.nav-links a:not(.nav-cta):hover::after{width:100%}
+.nav-links a:hover{color:var(--neon-cyan)}
+
+/* ═══ BUTTON STYLES ═══ */
+
+/* 1) CYBER CUT — angled corners */
+.btn-cyber{position:relative;padding:16px 44px;background:var(--neon-pink);color:#fff;border:none;font-family:var(--body);font-weight:700;font-size:0.8125rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:all 0.3s var(--ease);overflow:hidden}
+.btn-cyber::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transition:left 0.5s var(--ease)}
+.btn-cyber:hover::before{left:100%}
+.btn-cyber:hover{box-shadow:0 0 40px rgba(255,45,120,0.5);transform:translateY(-2px)}
+.btn-cyber:active{transform:translateY(0) scale(0.98)}
+
+/* 2) HOLO BORDER — animated gradient border */
+.btn-holo{position:relative;padding:16px 44px;background:var(--bg);color:var(--text-1);border:none;font-family:var(--body);font-weight:600;font-size:0.8125rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;z-index:1;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.btn-holo::before{content:'';position:absolute;inset:-2px;background:conic-gradient(from var(--holo-angle,0deg),var(--neon-pink),var(--neon-cyan),var(--neon-purple),var(--neon-green),var(--neon-pink));z-index:-2;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);animation:holoSpin 3s linear infinite}
+.btn-holo::after{content:'';position:absolute;inset:2px;background:var(--bg);z-index:-1;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);transition:background 0.3s}
+.btn-holo:hover::after{background:var(--surface)}
+.btn-holo:hover{transform:translateY(-2px);text-shadow:0 0 8px rgba(0,240,255,0.4)}
+@keyframes holoSpin{to{--holo-angle:360deg}}
+@property --holo-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+
+/* 3) PULSE NEON — breathing glow border */
+.btn-pulse{position:relative;padding:16px 44px;background:transparent;color:var(--neon-cyan);border:2px solid var(--neon-cyan);font-family:var(--body);font-weight:700;font-size:0.8125rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.3s var(--ease);animation:borderPulse 2s ease-in-out infinite}
+.btn-pulse:hover{background:rgba(0,240,255,0.08);transform:translateY(-2px);box-shadow:0 0 30px rgba(0,240,255,0.3),inset 0 0 20px rgba(0,240,255,0.05)}
+@keyframes borderPulse{0%,100%{box-shadow:0 0 5px rgba(0,240,255,0.2),0 0 10px rgba(0,240,255,0.1)}50%{box-shadow:0 0 15px rgba(0,240,255,0.4),0 0 30px rgba(0,240,255,0.15)}}
+
+/* 4) GLITCH BTN — distortion on hover */
+.btn-glitch{position:relative;padding:16px 44px;background:var(--neon-purple);color:#fff;border:none;font-family:var(--body);font-weight:700;font-size:0.8125rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:transform 0.2s}
+.btn-glitch:hover{animation:glitchBtn 0.4s linear}
+.btn-glitch:active{transform:scale(0.97)}
+@keyframes glitchBtn{
+  0%{transform:translate(0);box-shadow:none}
+  10%{transform:translate(-3px,1px);box-shadow:3px 0 var(--neon-cyan),-3px 0 var(--neon-pink)}
+  20%{transform:translate(2px,-1px);box-shadow:-2px 0 var(--neon-pink),2px 0 var(--neon-cyan)}
+  30%{transform:translate(-1px,2px);box-shadow:1px 0 var(--neon-green),-1px 0 var(--neon-orange)}
+  40%{transform:translate(1px,-1px)}
+  50%{transform:translate(-2px,1px);box-shadow:2px 0 var(--neon-cyan),-2px 0 var(--neon-pink)}
+  60%{transform:translate(0)}
+  100%{transform:translate(0);box-shadow:0 0 30px rgba(178,75,243,0.4)}
+}
+
+/* 5) SCAN BTN — scanline sweep */
+.btn-scan{position:relative;padding:16px 44px;background:var(--surface);color:var(--text-1);border:1px solid var(--border);font-family:var(--body);font-weight:600;font-size:0.8125rem;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;overflow:hidden;transition:all 0.3s var(--ease)}
+.btn-scan::before{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent 0px,transparent 2px,rgba(0,240,255,0.06) 2px,rgba(0,240,255,0.06) 4px);transition:top 0.4s var(--ease)}
+.btn-scan::after{content:'';position:absolute;top:-4px;left:0;width:100%;height:4px;background:var(--neon-cyan);box-shadow:0 0 10px var(--neon-cyan),0 0 30px rgba(0,240,255,0.3);opacity:0;transition:all 0.4s var(--ease)}
+.btn-scan:hover::before{top:0}
+.btn-scan:hover::after{opacity:1;top:0;animation:scanDown 0.8s var(--ease)}
+.btn-scan:hover{border-color:var(--neon-cyan);color:var(--neon-cyan)}
+@keyframes scanDown{from{top:-4px}to{top:calc(100% + 4px)}}
+
+/* NAV CTA */
+.nav-cta{background:var(--neon-pink)!important;color:#fff!important;padding:10px 24px;font-weight:700;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.3s var(--ease);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);border:none}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(255,45,120,0.4)}
+
+/* WA button */
+.btn-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 36px;background:#25D366;color:#fff;font-weight:700;font-size:0.8125rem;border:none;cursor:pointer;font-family:var(--body);transition:all 0.3s var(--ease);letter-spacing:0.08em;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);position:relative;overflow:hidden}
+.btn-whatsapp::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:left 0.5s}
+.btn-whatsapp:hover::before{left:100%}
+.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(37,211,102,0.35)}
+.btn-whatsapp svg{flex-shrink:0}
+
+/* ═══ HERO ═══ */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 40px 80px;position:relative;overflow:hidden}
+
+/* Animated background orbs */
+.hero-orb{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none;opacity:0.07}
+.hero-orb-1{width:600px;height:600px;background:var(--neon-purple);top:-200px;left:-100px;animation:orbFloat1 12s ease-in-out infinite}
+.hero-orb-2{width:500px;height:500px;background:var(--neon-pink);top:100px;right:-150px;animation:orbFloat2 10s ease-in-out infinite}
+.hero-orb-3{width:400px;height:400px;background:var(--neon-cyan);bottom:-100px;left:30%;animation:orbFloat3 14s ease-in-out infinite}
+@keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.1)}}
+@keyframes orbFloat2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,30px) scale(0.9)}}
+@keyframes orbFloat3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-50px) scale(1.15)}}
+
+/* Perspective grid */
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:300px;
+  background:
+    linear-gradient(to top,var(--bg) 0%,transparent 100%),
+    repeating-linear-gradient(90deg,rgba(178,75,243,0.05) 0px,rgba(178,75,243,0.05) 1px,transparent 1px,transparent 80px),
+    repeating-linear-gradient(0deg,rgba(178,75,243,0.05) 0px,rgba(178,75,243,0.05) 1px,transparent 1px,transparent 80px);
+  pointer-events:none;transform:perspective(400px) rotateX(50deg);transform-origin:bottom center;animation:gridScroll 8s linear infinite}
+@keyframes gridScroll{from{background-position:0 0}to{background-position:0 80px}}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border:1px solid var(--border-glow);font-size:0.75rem;color:var(--neon-cyan);margin-bottom:40px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;animation:fadeUp 0.8s var(--ease) both;background:rgba(0,240,255,0.04)}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--neon-green);box-shadow:0 0 8px var(--neon-green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 8px var(--neon-green)}50%{opacity:0.5;box-shadow:0 0 2px var(--neon-green)}}
+
+.hero h1{font-family:var(--display);font-size:clamp(3.5rem,9vw,8rem);line-height:0.95;letter-spacing:-0.04em;margin-bottom:28px;font-weight:900;text-transform:uppercase;animation:fadeUp 0.8s 0.1s var(--ease) both;position:relative}
+.hero h1 em{font-style:normal;color:var(--neon-pink);text-shadow:0 0 40px rgba(255,45,120,0.4),0 0 80px rgba(255,45,120,0.15);position:relative;display:inline-block}
+.hero h1 em::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:4px;background:var(--neon-pink);opacity:0.6;box-shadow:0 0 10px var(--neon-pink);animation:underlineGlow 2s ease-in-out infinite}
+@keyframes underlineGlow{0%,100%{opacity:0.6;box-shadow:0 0 10px var(--neon-pink)}50%{opacity:1;box-shadow:0 0 20px var(--neon-pink),0 0 40px rgba(255,45,120,0.3)}}
+
+/* Typing effect subtitle */
+.hero-sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--text-2);max-width:540px;line-height:1.65;margin-bottom:48px;font-weight:400;animation:fadeUp 0.8s 0.2s var(--ease) both;letter-spacing:0.02em}
+
+.hero-actions{display:flex;gap:16px;animation:fadeUp 0.8s 0.3s var(--ease) both;flex-wrap:wrap;justify-content:center}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ BUTTON SHOWCASE (below hero) ═══ */
+.btn-showcase{padding:40px;max-width:900px;margin:0 auto;text-align:center}
+.btn-showcase-label{font-size:0.625rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-3);margin-bottom:20px;font-weight:700}
+.btn-showcase-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.btn-showcase-names{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-name{font-size:0.625rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);width:180px;text-align:center;font-weight:500}
+
+/* ═══ PROOF ═══ */
+.proof{padding:60px 40px;max-width:1000px;margin:0 auto}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);overflow:hidden}
+.proof-item{background:var(--surface);padding:36px 24px;text-align:center;transition:all 0.4s;position:relative;overflow:hidden}
+.proof-item::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(178,75,243,0.03),transparent);opacity:0;transition:opacity 0.4s}
+.proof-item:hover::before{opacity:1}
+.proof-item:hover{background:var(--surface-2)}
+.proof-num{font-family:var(--display);font-size:2.75rem;font-weight:900;background:linear-gradient(135deg,var(--neon-pink),var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.03em;margin-bottom:6px;line-height:1}
+.proof-label{font-size:0.6875rem;color:var(--text-3);letter-spacing:0.12em;text-transform:uppercase;font-weight:600}
+
+/* ═══ DIVIDER ═══ */
+.divider{width:100%;max-width:200px;height:1px;background:linear-gradient(90deg,transparent,var(--neon-purple),var(--neon-pink),transparent);margin:40px auto;opacity:0.3;box-shadow:0 0 10px rgba(178,75,243,0.2)}
+
+/* ═══ VERTICALS ═══ */
+.verticals{padding:100px 40px;max-width:1200px;margin:0 auto}
+.verticals-header,.cases-header,.approach-header{text-align:center;margin-bottom:72px}
+.verticals-header h2,.cases-header h2,.approach-header h2{font-family:var(--display);font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-0.03em;margin-bottom:16px;font-weight:900;text-transform:uppercase}
+.verticals-header p,.cases-header p,.approach-header p{color:var(--text-2);font-size:1rem;max-width:480px;margin:0 auto;line-height:1.6}
+.verticals-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+.vertical-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:48px 40px;position:relative;overflow:hidden;transition:all 0.4s var(--ease)}
+.vertical-card:hover{transform:translateY(-6px)}
+.vertical-card.digital{border-top:3px solid var(--neon-cyan)}
+.vertical-card.digital:hover{border-color:var(--neon-cyan);box-shadow:0 0 50px rgba(0,240,255,0.08),0 20px 60px rgba(0,0,0,0.3)}
+.vertical-card.consulting{border-top:3px solid var(--neon-orange)}
+.vertical-card.consulting:hover{border-color:var(--neon-orange);box-shadow:0 0 50px rgba(255,107,26,0.08),0 20px 60px rgba(0,0,0,0.3)}
+
+/* Animated corner accents */
+.vertical-card::before,.vertical-card::after{content:'';position:absolute;width:20px;height:20px;border-color:transparent;border-style:solid;border-width:2px;transition:all 0.4s var(--ease);opacity:0}
+.vertical-card::before{top:8px;left:8px;border-top-color:currentColor;border-left-color:currentColor}
+.vertical-card::after{bottom:8px;right:8px;border-bottom-color:currentColor;border-right-color:currentColor}
+.vertical-card.digital::before,.vertical-card.digital::after{color:var(--neon-cyan)}
+.vertical-card.consulting::before,.vertical-card.consulting::after{color:var(--neon-orange)}
+.vertical-card:hover::before,.vertical-card:hover::after{opacity:0.5}
+
+.vc-icon{width:48px;height:48px;border-radius:4px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;transition:transform 0.3s var(--ease)}
+.vertical-card:hover .vc-icon{transform:scale(1.1) rotate(-3deg)}
+.digital .vc-icon{background:rgba(0,240,255,0.08);color:var(--neon-cyan)}
+.consulting .vc-icon{background:var(--neon-orange-dim);color:var(--neon-orange)}
+.vc-label{font-size:0.6875rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+.digital .vc-label{color:var(--neon-cyan);text-shadow:0 0 8px rgba(0,240,255,0.3)}
+.consulting .vc-label{color:var(--neon-orange);text-shadow:0 0 8px rgba(255,107,26,0.3)}
+.vertical-card h3{font-family:var(--display);font-size:1.75rem;letter-spacing:-0.02em;margin-bottom:16px;font-weight:700;text-transform:uppercase}
+.vertical-card>p{color:var(--text-2);line-height:1.7;font-size:0.9375rem;margin-bottom:28px}
+.vc-services{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.vc-tag{padding:5px 14px;font-size:0.75rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;transition:all 0.25s var(--ease);cursor:default}
+.digital .vc-tag{background:rgba(0,240,255,0.06);color:var(--neon-cyan);border:1px solid rgba(0,240,255,0.12)}
+.digital .vc-tag:hover{background:rgba(0,240,255,0.12);box-shadow:0 0 15px rgba(0,240,255,0.15);transform:translateY(-2px)}
+.consulting .vc-tag{background:var(--neon-orange-dim);color:var(--neon-orange);border:1px solid rgba(255,107,26,0.12)}
+.consulting .vc-tag:hover{background:rgba(255,107,26,0.15);box-shadow:0 0 15px rgba(255,107,26,0.15);transform:translateY(-2px)}
+.vc-link{display:inline-flex;align-items:center;gap:8px;font-size:0.8125rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.3s var(--ease)}
+.vc-link:hover{gap:16px}
+.digital .vc-link{color:var(--neon-cyan)}
+.consulting .vc-link{color:var(--neon-orange)}
+
+/* ═══ CASES ═══ */
+.cases{padding:100px 40px;max-width:1200px;margin:0 auto}
+.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.case-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:all 0.4s var(--ease);position:relative}
+.case-card::before{content:'';position:absolute;inset:0;border:1px solid transparent;z-index:2;pointer-events:none;transition:border-color 0.4s}
+.case-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.case-card:hover::before{border-color:var(--neon-purple)}
+.case-thumb{width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--surface-2),var(--bg))}
+.case-thumb::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(178,75,243,0.03) 3px,rgba(178,75,243,0.03) 4px);pointer-events:none}
+/* Animated scan line on hover */
+.case-thumb::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:4px;background:var(--neon-cyan);box-shadow:0 0 20px var(--neon-cyan);opacity:0;transition:opacity 0.3s}
+.case-card:hover .case-thumb::after{opacity:0.8;animation:caseScan 1.2s var(--ease) forwards}
+@keyframes caseScan{from{top:-4px}to{top:calc(100% + 4px)}}
+.case-thumb-inner{padding:12px 24px;border:1px solid var(--border-glow);font-family:var(--display);font-size:0.875rem;color:var(--neon-purple);letter-spacing:0.08em;text-transform:uppercase;font-weight:700;transition:all 0.4s var(--ease);background:rgba(178,75,243,0.05)}
+.case-card:hover .case-thumb-inner{box-shadow:0 0 20px rgba(178,75,243,0.3);border-color:var(--neon-purple);text-shadow:0 0 8px rgba(178,75,243,0.5);transform:scale(1.05)}
+.case-body{padding:24px}
+.case-type{font-size:0.625rem;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.case-type.digital{color:var(--neon-cyan)}
+.case-type.consulting{color:var(--neon-orange)}
+.case-type.both{color:var(--neon-pink)}
+.case-body h4{font-family:var(--display);font-size:1.125rem;margin-bottom:8px;font-weight:700;text-transform:uppercase}
+.case-body>p{font-size:0.8125rem;color:var(--text-3);line-height:1.5}
+.case-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.case-tags span{font-size:0.625rem;padding:3px 10px;border:1px solid var(--border);color:var(--text-3);font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
+
+/* ═══ APPROACH ═══ */
+.approach{padding:100px 40px;max-width:1000px;margin:0 auto}
+.approach-steps{display:grid;gap:0;position:relative}
+.approach-steps::before{content:'';position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:linear-gradient(to bottom,var(--neon-pink),var(--neon-purple) 50%,var(--border));box-shadow:0 0 8px rgba(255,45,120,0.2)}
+.step{display:flex;gap:32px;padding:32px 0;align-items:flex-start;transition:transform 0.3s var(--ease)}
+.step:hover{transform:translateX(8px)}
+.step-num{width:48px;height:48px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.25rem;font-weight:900;color:var(--neon-pink);flex-shrink:0;background:var(--bg);position:relative;z-index:1;transition:all 0.3s var(--ease)}
+.step:hover .step-num{border-color:var(--neon-pink);box-shadow:0 0 25px rgba(255,45,120,0.3);text-shadow:0 0 10px rgba(255,45,120,0.5);transform:rotate(-3deg) scale(1.05)}
+.step-content h4{font-family:var(--display);font-size:1.125rem;margin-bottom:8px;font-weight:700;text-transform:uppercase}
+.step-content p{color:var(--text-2);line-height:1.7;font-size:0.9375rem}
+
+/* ═══ TESTIMONIAL ═══ */
+.testimonial{padding:80px 40px;max-width:720px;margin:0 auto;text-align:center}
+.testimonial-quote{font-size:clamp(1.125rem,2.5vw,1.5rem);line-height:1.55;color:var(--text-1);margin-bottom:28px;font-style:italic;position:relative}
+.testimonial-quote::before{content:'"';font-family:var(--display);font-size:6rem;color:var(--neon-pink);position:absolute;top:-30px;left:-12px;line-height:1;opacity:0.2;text-shadow:0 0 30px rgba(255,45,120,0.3)}
+.testimonial-author{display:flex;align-items:center;justify-content:center;gap:12px}
+.testimonial-avatar{width:40px;height:40px;background:var(--surface-2);border:1px solid var(--border-glow);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:0.75rem;font-weight:700;color:var(--neon-purple)}
+.testimonial-name{font-size:0.875rem;font-weight:700}
+.testimonial-role{font-size:0.8125rem;color:var(--text-3)}
+
+/* ═══ CTA ═══ */
+.cta-section{padding:120px 40px;text-align:center;position:relative}
+.cta-section::before{content:'';position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(ellipse,rgba(255,45,120,0.06) 0%,transparent 60%),radial-gradient(ellipse at 30% 50%,rgba(178,75,243,0.04) 0%,transparent 50%);pointer-events:none}
+.cta-section h2{font-family:var(--display);font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:-0.03em;margin-bottom:20px;font-weight:900;text-transform:uppercase}
+.cta-section h2 em{font-style:normal;color:var(--neon-pink);text-shadow:0 0 30px rgba(255,45,120,0.3)}
+.cta-section>p{color:var(--text-2);font-size:1rem;max-width:440px;margin:0 auto 40px;line-height:1.6}
+
+.contact-form{max-width:480px;margin:0 auto;text-align:left}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:0.6875rem;color:var(--text-3);margin-bottom:6px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+.form-input{width:100%;padding:14px 18px;background:var(--surface);border:1px solid var(--border);color:var(--text-1);font-size:0.9375rem;font-family:var(--body);outline:none;transition:all 0.3s}
+.form-input:focus{border-color:var(--neon-purple);box-shadow:0 0 0 3px rgba(178,75,243,0.1),0 0 20px rgba(178,75,243,0.08)}
+.form-input::placeholder{color:var(--text-3)}
+textarea.form-input{min-height:120px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-submit{width:100%;margin-top:8px}
+.form-or{text-align:center;color:var(--text-3);font-size:0.75rem;margin:20px 0;position:relative;letter-spacing:0.1em;text-transform:uppercase;font-weight:600}
+.form-or::before,.form-or::after{content:'';position:absolute;top:50%;width:calc(50% - 24px);height:1px;background:var(--border)}
+.form-or::before{left:0}
+.form-or::after{right:0}
+
+/* ═══ FOOTER ═══ */
+footer{border-top:1px solid var(--border);padding:40px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+footer p{color:var(--text-3);font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase;font-weight:500}
+footer .neon{color:var(--neon-pink);text-shadow:0 0 6px rgba(255,45,120,0.3)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:0.75rem;color:var(--text-3);transition:all 0.3s;letter-spacing:0.04em;text-transform:uppercase;font-weight:500}
+.footer-links a:hover{color:var(--neon-cyan);text-shadow:0 0 8px rgba(0,240,255,0.3)}
+
+/* ═══ REVEAL ═══ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s var(--ease),transform 0.8s var(--ease)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:0.15s}
+.reveal-d2{transition-delay:0.3s}
+
+/* ═══ GLITCH HOVER ═══ */
+@keyframes glitch{
+  0%{text-shadow:2px 0 var(--neon-cyan),-2px 0 var(--neon-pink)}
+  20%{text-shadow:-1px 0 var(--neon-pink),1px 0 var(--neon-cyan)}
+  40%{text-shadow:1px 0 var(--neon-green),-1px 0 var(--neon-purple)}
+  60%{text-shadow:-2px 0 var(--neon-cyan),2px 0 var(--neon-pink)}
+  80%{text-shadow:1px 0 var(--neon-orange),-1px 0 var(--neon-cyan)}
+  100%{text-shadow:0 0 transparent}}
+.glitch-hover:hover{animation:glitch 0.35s ease both}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  .nav{padding:14px 20px}
+  .nav-links a:not(.nav-cta){display:none}
+  .hero{padding:100px 24px 60px}
+  .hero-actions{flex-direction:column;width:100%;max-width:320px}
+  .btn-showcase-row{flex-direction:column;align-items:center}
+  .btn-showcase-names{flex-direction:column;align-items:center}
+  .proof{padding:40px 20px}
+  .proof-grid{grid-template-columns:repeat(2,1fr)}
+  .verticals,.cases,.approach{padding:60px 20px}
+  .verticals-grid,.cases-grid{grid-template-columns:1fr;gap:16px}
+  .vertical-card{padding:32px 24px}
+  .step{gap:20px}
+  .testimonial{padding:60px 20px}
+  .cta-section{padding:80px 24px}
+  .form-row{grid-template-columns:1fr}
+  footer{flex-direction:column;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">VB<span>.</span></a>
+  <div class="nav-links">
+    <a href="#verticals">Serviços</a>
+    <a href="#cases">Cases</a>
+    <a href="#approach">Método</a>
+    <a href="#contact" class="nav-cta">Fale conosco</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-badge"><span class="dot"></span> VB Services</div>
+  <h1 class="glitch-hover">Estratégia e<br>produto <em>digital</em></h1>
+  <p class="hero-sub">Do diagnóstico à execução — ajudamos negócios a pensar com clareza e construir com qualidade.</p>
+  <div class="hero-actions">
+    <button class="btn-cyber" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Iniciar conversa</button>
+    <button class="btn-pulse" onclick="document.getElementById('verticals').scrollIntoView({behavior:'smooth'})">Ver serviços</button>
+  </div>
+</section>
+
+<!-- BUTTON SHOWCASE -->
+<div class="btn-showcase reveal">
+  <div class="btn-showcase-label">Estilos de botão — escolha o que combinar</div>
+  <div class="btn-showcase-row">
+    <button class="btn-cyber">Cyber Cut</button>
+    <button class="btn-holo">Holo Border</button>
+    <button class="btn-glitch">Glitch</button>
+    <button class="btn-scan">Scan</button>
+  </div>
+</div>
+
+<section class="proof reveal">
+  <div class="proof-grid">
+    <div class="proof-item"><div class="proof-num">40+</div><div class="proof-label">Projetos</div></div>
+    <div class="proof-item"><div class="proof-num">12</div><div class="proof-label">Segmentos</div></div>
+    <div class="proof-item"><div class="proof-num">98%</div><div class="proof-label">Recorrência</div></div>
+    <div class="proof-item"><div class="proof-num">4.9</div><div class="proof-label">Avaliação</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="verticals" id="verticals">
+  <div class="verticals-header reveal">
+    <h2 class="glitch-hover">Duas verticais,<br>um objetivo</h2>
+    <p>Cada desafio pede uma abordagem diferente. Escolha a que faz sentido — ou combine as duas.</p>
+  </div>
+  <div class="verticals-grid">
+    <div class="vertical-card digital reveal">
+      <div class="vc-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <div class="vc-label">VB Digital</div>
+      <h3>Produto & Design</h3>
+      <p>Transformamos ideias em interfaces que funcionam. UX research, UI design, prototipagem, design systems e produto digital do zero ao lançamento.</p>
+      <div class="vc-services"><span class="vc-tag">UX/UI Design</span><span class="vc-tag">Prototipagem</span><span class="vc-tag">Design System</span><span class="vc-tag">Produto Digital</span><span class="vc-tag">Landing Pages</span></div>
+      <a href="#contact" class="vc-link">Quero construir →</a>
+    </div>
+    <div class="vertical-card consulting reveal reveal-d1">
+      <div class="vc-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div class="vc-label">VB Consulting</div>
+      <h3>Estratégia & Negócios</h3>
+      <p>Antes de construir, é preciso entender. Diagnóstico de negócio, posicionamento, estratégia digital, análise financeira e planejamento de crescimento.</p>
+      <div class="vc-services"><span class="vc-tag">Diagnóstico</span><span class="vc-tag">Posicionamento</span><span class="vc-tag">Estratégia Digital</span><span class="vc-tag">Análise Financeira</span><span class="vc-tag">Go-to-Market</span></div>
+      <a href="#contact" class="vc-link">Quero conversar →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="cases" id="cases">
+  <div class="cases-header reveal"><h2 class="glitch-hover">Projetos recentes</h2><p>Alguns dos desafios que resolvemos. Cada projeto tem contexto, restrições e ambições únicas.</p></div>
+  <div class="cases-grid">
+    <div class="case-card reveal"><div class="case-thumb"><div class="case-thumb-inner">MVP App</div></div><div class="case-body"><div class="case-type both">Digital + Consulting</div><h4>App de diário com IA</h4><p>Do conceito ao protótipo navegável — design system, 25+ telas e arquitetura de produto.</p><div class="case-tags"><span>UX/UI</span><span>Produto</span><span>Design System</span></div></div></div>
+    <div class="case-card reveal reveal-d1"><div class="case-thumb"><div class="case-thumb-inner">Dashboard</div></div><div class="case-body"><div class="case-type digital">VB Digital</div><h4>Painel de crédito B2B</h4><p>Interface de análise de risco e parecer de crédito para fintech. Dados complexos com clareza.</p><div class="case-tags"><span>Dashboard</span><span>Fintech</span><span>B2B</span></div></div></div>
+    <div class="case-card reveal reveal-d2"><div class="case-thumb"><div class="case-thumb-inner">Estratégia</div></div><div class="case-body"><div class="case-type consulting">VB Consulting</div><h4>Reposicionamento</h4><p>Diagnóstico e nova estratégia de posicionamento para empresa de logística em expansão.</p><div class="case-tags"><span>Posicionamento</span><span>Go-to-Market</span></div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="approach" id="approach">
+  <div class="approach-header reveal"><h2 class="glitch-hover">Como trabalhamos</h2><p>Sem burocracia. Sem entregas genéricas. Cada projeto é tratado como se fosse nosso.</p></div>
+  <div class="approach-steps">
+    <div class="step reveal"><div class="step-num">01</div><div class="step-content"><h4>Escuta</h4><p>Entendemos seu contexto, suas dores e onde você quer chegar. Sem formulário genérico — conversa de verdade.</p></div></div>
+    <div class="step reveal"><div class="step-num">02</div><div class="step-content"><h4>Diagnóstico</h4><p>Mapeamos o que já existe, o que falta e o que faz sentido agora. Nem tudo precisa ser feito de uma vez.</p></div></div>
+    <div class="step reveal"><div class="step-num">03</div><div class="step-content"><h4>Execução</h4><p>Entregamos com qualidade e velocidade. Protótipos, interfaces, documentos, estratégias — o que o projeto pedir.</p></div></div>
+    <div class="step reveal"><div class="step-num">04</div><div class="step-content"><h4>Evolução</h4><p>O trabalho não acaba na entrega. Acompanhamos, iteramos e garantimos que o resultado funcione no mundo real.</p></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="testimonial reveal">
+  <div class="testimonial-quote">A VB entendeu nosso problema antes de a gente conseguir explicar direito. Em duas semanas, tínhamos clareza do caminho e um protótipo que convenceu o board.</div>
+  <div class="testimonial-author"><div class="testimonial-avatar">MR</div><div class="testimonial-meta"><div class="testimonial-name">Marina Ribeiro</div><div class="testimonial-role">Head de Produto, TechCorp</div></div></div>
+</section>
+
+<div class="divider"></div>
+
+<section class="cta-section" id="contact">
+  <h2 class="reveal glitch-hover">Vamos <em>construir</em><br>juntos?</h2>
+  <p class="reveal">Conte o que você precisa. A primeira conversa é por nossa conta.</p>
+  <div class="contact-form reveal">
+    <div class="form-row"><div class="form-group"><label>Nome</label><input type="text" id="name" class="form-input" placeholder="Seu nome"></div><div class="form-group"><label>Empresa</label><input type="text" id="company" class="form-input" placeholder="Onde trabalha"></div></div>
+    <div class="form-group"><label>E-mail</label><input type="email" id="email" class="form-input" placeholder="seu@email.com"></div>
+    <div class="form-group"><label>Como podemos ajudar?</label><textarea id="message" class="form-input" placeholder="Descreva brevemente o que você precisa..."></textarea></div>
+    <button class="btn-cyber form-submit" type="button" onclick="handleSubmit()">Enviar mensagem</button>
+    <div class="form-or">ou</div>
+    <a href="https://wa.me/5511999999999?text=Oi%2C%20vim%20pelo%20site%20da%20VB." class="btn-whatsapp" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Conversar pelo WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 VB Services. Feito com <span class="neon">◆</span> em São Paulo.</p>
+  <div class="footer-links"><a href="mailto:contato@vbservices.com">Email</a><a href="#">LinkedIn</a><a href="#">Instagram</a></div>
+</footer>
+
+<script>
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>40)},{passive:true});
+
+const obs=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting)en.target.classList.add('visible')})},{threshold:0.1,rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Animate numbers
+function animN(){document.querySelectorAll('.proof-num').forEach(el=>{const t=el.textContent,n=parseFloat(t);if(isNaN(n))return;const s=t.replace(/[\d.]/g,''),d=t.includes('.'),dur=1800,st=performance.now();(function u(now){const p=Math.min((now-st)/dur,1),e=1-Math.pow(1-p,4),c=n*e;el.textContent=(d?c.toFixed(1):Math.round(c))+s;if(p<1)requestAnimationFrame(u)})(performance.now())})}
+const po=new IntersectionObserver(e=>{e.forEach(en=>{if(en.isIntersecting){animN();po.unobserve(en.target)}})},{threshold:0.5});
+const pg=document.querySelector('.proof-grid');if(pg)po.observe(pg);
+
+// Parallax orbs on mouse move
+document.addEventListener('mousemove',e=>{const x=(e.clientX/window.innerWidth-0.5)*2;const y=(e.clientY/window.innerHeight-0.5)*2;document.querySelectorAll('.hero-orb').forEach((orb,i)=>{const speed=(i+1)*8;orb.style.transform=`translate(${x*speed}px,${y*speed}px)`})});
+
+function handleSubmit(){const b=document.querySelector('.form-submit'),n=document.getElementById('name').value,e=document.getElementById('email').value;if(!n||!e){b.style.background='#e74c3c';b.textContent='Preencha nome e e-mail';setTimeout(()=>{b.style.background='';b.textContent='Enviar mensagem'},2000);return}b.textContent='Enviando...';b.style.opacity='0.7';setTimeout(()=>{b.style.background='var(--neon-green)';b.style.color='#000';b.style.opacity='1';b.textContent='✓ Mensagem enviada!';setTimeout(()=>{b.style.background='';b.style.color='';b.textContent='Enviar mensagem';document.querySelectorAll('.form-input').forEach(i=>i.value='')},3000)},1200)}
+</script>
+</body>
+</html>
